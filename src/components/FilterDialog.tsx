@@ -113,6 +113,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
                 }
               }}
             >
+              {preset === "Custom" && <option value="Custom">Custom</option>}
               {FILTER_PRESETS.map((item) => (
                 <option key={item.name} value={item.name}>
                   {item.name}
