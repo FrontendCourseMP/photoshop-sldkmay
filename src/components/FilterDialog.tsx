@@ -17,7 +17,7 @@ interface FilterDialogProps {
 }
 
 export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDialogProps) {
-  const [preset, setPreset] = useState("Identity");
+  const [preset, setPreset] = useState("Без изменений");
   const [kernel, setKernel] = useState<number[]>(() => [...DEFAULT_FILTER_KERNEL]);
   const [channels, setChannels] = useState<Record<FilterChannel, boolean>>(() => ({ ...DEFAULT_FILTER_CHANNELS }));
   const [edgeHandling, setEdgeHandling] = useState<EdgeHandling>(DEFAULT_EDGE_HANDLING);
@@ -63,7 +63,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
   }, [source, previewKey, onPreview]);
 
   const reset = () => {
-    setPreset("Identity");
+    setPreset("Без изменений");
     setKernel([...DEFAULT_FILTER_KERNEL]);
     setChannels({ ...DEFAULT_FILTER_CHANNELS });
     setEdgeHandling(DEFAULT_EDGE_HANDLING);
@@ -94,7 +94,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
     <div className="modal-backdrop">
       <section className="dialog filter-dialog">
         <header className="dialog-header">
-          <h2>Filter</h2>
+          <h2>Фильтр</h2>
           <button type="button" className="icon-button" onClick={closeWithoutApply}>
             x
           </button>
@@ -102,7 +102,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
 
         <div className="dialog-grid">
           <label>
-            Preset
+            Пресет
             <select
               value={preset}
               onChange={(event) => {
@@ -113,7 +113,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
                 }
               }}
             >
-              {preset === "Custom" && <option value="Custom">Custom</option>}
+              {preset === "Свое ядро" && <option value="Свое ядро">Свое ядро</option>}
               {FILTER_PRESETS.map((item) => (
                 <option key={item.name} value={item.name}>
                   {item.name}
@@ -122,16 +122,16 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
             </select>
           </label>
           <label>
-            Edges
+            Края
             <select value={edgeHandling} onChange={(event) => setEdgeHandling(event.target.value as EdgeHandling)}>
-              <option value="black">Black</option>
-              <option value="white">White</option>
-              <option value="clamp">Clamp edge</option>
+              <option value="black">Черный</option>
+              <option value="white">Белый</option>
+              <option value="clamp">Копировать край</option>
             </select>
           </label>
         </div>
 
-        <div className="kernel-grid" aria-label="3 by 3 kernel">
+        <div className="kernel-grid" aria-label="Ядро 3 на 3">
           {kernel.map((value, index) => (
             <input
               key={index}
@@ -142,14 +142,14 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
                 const next = [...kernel];
                 next[index] = Number(event.target.value);
                 setKernel(next);
-                setPreset("Custom");
+                setPreset("Свое ядро");
               }}
             />
           ))}
         </div>
 
         <fieldset className="channel-checks">
-          <legend>Channels</legend>
+          <legend>Каналы</legend>
           {(Object.keys(channels) as FilterChannel[]).map((channel) => (
             <label key={channel}>
               <input
@@ -157,27 +157,27 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
                 checked={channels[channel]}
                 onChange={(event) => setChannels((current) => ({ ...current, [channel]: event.target.checked }))}
               />
-              {channel[0].toUpperCase() + channel.slice(1)}
+              {channel === "red" ? "Красный" : channel === "green" ? "Зеленый" : channel === "blue" ? "Синий" : "Альфа"}
             </label>
           ))}
         </fieldset>
 
         <label className="check-row">
           <input type="checkbox" checked={preview} onChange={(event) => setPreview(event.target.checked)} />
-          Preview
+          Предпросмотр
         </label>
 
-        {busy && <p className="hint">Processing {Math.round(progress * 100)}%</p>}
+        {busy && <p className="hint">Обработка {Math.round(progress * 100)}%</p>}
 
         <footer className="dialog-actions">
           <button type="button" onClick={reset}>
-            Reset
+            Сброс
           </button>
           <button type="button" onClick={closeWithoutApply}>
-            Cancel
+            Отмена
           </button>
           <button type="button" className="primary" disabled={busy} onClick={apply}>
-            Apply
+            Применить
           </button>
         </footer>
       </section>

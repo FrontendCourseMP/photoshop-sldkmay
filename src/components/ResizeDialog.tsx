@@ -50,20 +50,20 @@ export function ResizeDialog({ source, onCancel, onApply }: ResizeDialogProps) {
     <div className="modal-backdrop">
       <section className="dialog resize-dialog">
         <header className="dialog-header">
-          <h2>Resize</h2>
+          <h2>Размер</h2>
           <button type="button" className="icon-button" onClick={onCancel}>
             x
           </button>
         </header>
 
         <div className="pixel-summary">
-          <span>Before: {(source.width * source.height).toLocaleString()} px</span>
-          <span>After: {(target.width * target.height).toLocaleString()} px</span>
+          <span>До: {(source.width * source.height).toLocaleString()} px</span>
+          <span>После: {(target.width * target.height).toLocaleString()} px</span>
         </div>
 
         <div className="dialog-grid">
           <label>
-            Mode
+            Режим
             <select
               value={mode}
               onChange={(event) => {
@@ -78,19 +78,19 @@ export function ResizeDialog({ source, onCancel, onApply }: ResizeDialogProps) {
                 }
               }}
             >
-              <option value="pixels">Pixels</option>
-              <option value="percent">Percent</option>
+              <option value="pixels">Пиксели</option>
+              <option value="percent">Проценты</option>
             </select>
           </label>
           <label>
-            Algorithm
+            Алгоритм
             <select value={algorithm} onChange={(event) => setAlgorithm(event.target.value as ResizeAlgorithm)}>
-              <option value="nearest">Nearest</option>
-              <option value="bilinear">Bilinear</option>
+              <option value="nearest">Ближайший сосед</option>
+              <option value="bilinear">Билинейная</option>
             </select>
           </label>
           <label>
-            Width
+            Ширина
             <input
               type="number"
               min={mode === "percent" ? 1 : 1}
@@ -100,7 +100,7 @@ export function ResizeDialog({ source, onCancel, onApply }: ResizeDialogProps) {
             />
           </label>
           <label>
-            Height
+            Высота
             <input
               type="number"
               min={mode === "percent" ? 1 : 1}
@@ -113,20 +113,20 @@ export function ResizeDialog({ source, onCancel, onApply }: ResizeDialogProps) {
 
         <label className="check-row">
           <input type="checkbox" checked={keepAspect} onChange={(event) => setKeepAspect(event.target.checked)} />
-          Keep aspect ratio
+          Сохранять пропорции
         </label>
 
         <p className="hint">
           {algorithm === "nearest"
-            ? "Nearest uses the closest source pixel and keeps hard edges."
-            : "Bilinear blends neighboring pixels for smoother scaling."}
+            ? "Ближайший сосед берет один исходный пиксель и сохраняет жесткие края."
+            : "Билинейная интерполяция смешивает соседние пиксели для более плавного масштаба."}
         </p>
 
-        {!valid && <p className="error-text">Target size is too large.</p>}
+        {!valid && <p className="error-text">Итоговый размер слишком большой.</p>}
 
         <footer className="dialog-actions">
           <button type="button" onClick={onCancel}>
-            Cancel
+            Отмена
           </button>
           <button
             type="button"
@@ -134,7 +134,7 @@ export function ResizeDialog({ source, onCancel, onApply }: ResizeDialogProps) {
             disabled={!valid}
             onClick={() => onApply(resizeImageData(source, target.width, target.height, algorithm))}
           >
-            Apply
+            Применить
           </button>
         </footer>
       </section>

@@ -47,7 +47,7 @@ export function CanvasView({
   return (
     <main className="workspace" ref={workspaceRef}>
       {!imageData ? (
-        <div className="empty-state">Open PNG, JPEG, or GB7</div>
+        <div className="empty-state">Откройте PNG, JPEG или GB7</div>
       ) : (
         <canvas
           ref={canvasRef}

@@ -46,7 +46,7 @@ export default function App() {
   const [previewImageData, setPreviewImageData] = useState<ImageData | null>(null);
   const [visibility, setVisibility] = useState<ChannelVisibility>(() => createDefaultChannelVisibility());
   const [scale, setScale] = useState(1);
-  const [status, setStatus] = useState("Ready");
+  const [status, setStatus] = useState("Готово");
   const [eyedropperActive, setEyedropperActive] = useState(false);
   const [pickedPixel, setPickedPixel] = useState<PickedPixel | null>(null);
   const [levelsSource, setLevelsSource] = useState<ImageData | null>(null);
@@ -66,7 +66,7 @@ export default function App() {
 
   const openFile = async (file: File) => {
     try {
-      setStatus(`Loading ${file.name}`);
+      setStatus(`Загрузка ${file.name}`);
       setPreviewImageData(null);
       setPickedPixel(null);
       const lowerName = file.name.toLowerCase();
@@ -88,9 +88,9 @@ export default function App() {
       setImage(nextImage);
       setVisibility(createDefaultChannelVisibility());
       fitLoadedImage(nextImage.imageData);
-      setStatus(`Loaded ${file.name}`);
+      setStatus(`Загружено ${file.name}`);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Unable to load file.");
+      setStatus(error instanceof Error ? error.message : "Не удалось загрузить файл.");
     }
   };
 
@@ -107,9 +107,9 @@ export default function App() {
       } else {
         downloadBlob(await imageDataToBlob(image.imageData, "image/jpeg"), downloadName(image.name, "jpg"));
       }
-      setStatus(`Exported ${format.toUpperCase()}`);
+      setStatus(`Экспортировано ${format.toUpperCase()}`);
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "Export failed.");
+      setStatus(error instanceof Error ? error.message : "Ошибка экспорта.");
     }
   };
 
@@ -137,7 +137,7 @@ export default function App() {
       b,
       lab: rgbToLab(r, g, b),
     });
-    setStatus(`Sampled pixel ${x}, ${y}`);
+    setStatus(`Пиксель ${x}, ${y} выбран`);
   };
 
   return (
@@ -190,7 +190,7 @@ export default function App() {
           onCancel={() => setLevelsSource(null)}
           onApply={(imageData) => {
             setLevelsSource(null);
-            applyEditedImage(imageData, "Applied levels");
+            applyEditedImage(imageData, "Уровни применены");
           }}
         />
       )}
@@ -201,7 +201,7 @@ export default function App() {
           onCancel={() => setResizeOpen(false)}
           onApply={(imageData) => {
             setResizeOpen(false);
-            applyEditedImage(imageData, "Resized image");
+            applyEditedImage(imageData, "Размер изменен");
           }}
         />
       )}
@@ -213,7 +213,7 @@ export default function App() {
           onCancel={() => setFilterSource(null)}
           onApply={(imageData) => {
             setFilterSource(null);
-            applyEditedImage(imageData, "Applied filter");
+            applyEditedImage(imageData, "Фильтр применен");
           }}
         />
       )}

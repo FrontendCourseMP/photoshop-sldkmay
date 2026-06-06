@@ -23,10 +23,10 @@ export function StatusBar({
 
   return (
     <footer className="status-bar">
-      <span>{width && height ? `${width} x ${height}` : "No image"}</span>
-      <span>{colorDepth ?? "Depth -"}</span>
+      <span>{width && height ? `${width} x ${height}` : "Нет изображения"}</span>
+      <span>{colorDepth ?? "Глубина -"}</span>
       <label className="scale-control">
-        Scale
+        Масштаб
         <input
           type="range"
           min={12}
@@ -49,7 +49,7 @@ export function StatusBar({
           {pickedPixel.lab.l.toFixed(1)}, {pickedPixel.lab.a.toFixed(1)}, {pickedPixel.lab.b.toFixed(1)}
         </span>
       ) : (
-        <span className="pixel-readout muted">No sample</span>
+        <span className="pixel-readout muted">Нет пробы</span>
       )}
       <span className="status-message">{status}</span>
     </footer>

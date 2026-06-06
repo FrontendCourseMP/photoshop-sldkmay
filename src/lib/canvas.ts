@@ -10,7 +10,7 @@ export function loadRasterImage(file: File): Promise<ImageData> {
       canvas.height = image.naturalHeight;
       const context = canvas.getContext("2d");
       if (!context) {
-        reject(new Error("Canvas 2D context is unavailable."));
+        reject(new Error("Контекст Canvas 2D недоступен."));
         return;
       }
       context.drawImage(image, 0, 0);
@@ -19,7 +19,7 @@ export function loadRasterImage(file: File): Promise<ImageData> {
 
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("Unable to load image file."));
+      reject(new Error("Не удалось загрузить изображение."));
     };
 
     image.src = url;
@@ -33,7 +33,7 @@ export function imageDataToBlob(imageData: ImageData, type: "image/png" | "image
     canvas.height = imageData.height;
     const context = canvas.getContext("2d");
     if (!context) {
-      reject(new Error("Canvas 2D context is unavailable."));
+      reject(new Error("Контекст Canvas 2D недоступен."));
       return;
     }
     context.putImageData(imageData, 0, 0);
@@ -42,7 +42,7 @@ export function imageDataToBlob(imageData: ImageData, type: "image/png" | "image
         if (blob) {
           resolve(blob);
         } else {
-          reject(new Error("Unable to export image."));
+          reject(new Error("Не удалось экспортировать изображение."));
         }
       },
       type,

@@ -13,22 +13,22 @@ export function decodeGb7(buffer: ArrayBuffer): Gb7DecodeResult {
   const bytes = new Uint8Array(buffer);
 
   if (bytes.length < HEADER_SIZE) {
-    throw new Error("GB7 file is too short.");
+    throw new Error("Файл GB7 слишком короткий.");
   }
 
   for (let i = 0; i < SIGNATURE.length; i += 1) {
     if (bytes[i] !== SIGNATURE[i]) {
-      throw new Error("Invalid GB7 signature.");
+      throw new Error("Некорректная сигнатура GB7.");
     }
   }
 
   if (bytes[4] !== VERSION) {
-    throw new Error("Unsupported GB7 version.");
+    throw new Error("Неподдерживаемая версия GB7.");
   }
 
   const flag = bytes[5];
   if ((flag & 0xfe) !== 0) {
-    throw new Error("GB7 flag uses reserved bits.");
+    throw new Error("Во флаге GB7 используются зарезервированные биты.");
   }
 
   const view = new DataView(buffer);
@@ -37,16 +37,16 @@ export function decodeGb7(buffer: ArrayBuffer): Gb7DecodeResult {
   const reserved = view.getUint16(10, false);
 
   if (width === 0 || height === 0) {
-    throw new Error("GB7 image size must be positive.");
+    throw new Error("Размер GB7 должен быть положительным.");
   }
 
   if (reserved !== 0) {
-    throw new Error("GB7 reserved bytes must be 0x0000.");
+    throw new Error("Зарезервированные байты GB7 должны быть 0x0000.");
   }
 
   const expectedSize = HEADER_SIZE + width * height;
   if (bytes.length !== expectedSize) {
-    throw new Error(`Invalid GB7 file size. Expected ${expectedSize} bytes.`);
+    throw new Error(`Некорректный размер GB7. Ожидается ${expectedSize} байт.`);
   }
 
   const hasMask = (flag & 0x01) === 0x01;

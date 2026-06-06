@@ -10,12 +10,12 @@ export interface FilterPreset {
 }
 
 export const FILTER_PRESETS: FilterPreset[] = [
-  { name: "Identity", kernel: [0, 0, 0, 0, 1, 0, 0, 0, 0] },
-  { name: "Sharpen", kernel: [0, -1, 0, -1, 5, -1, 0, -1, 0] },
-  { name: "Gaussian Blur 3x3", kernel: [1 / 16, 2 / 16, 1 / 16, 2 / 16, 4 / 16, 2 / 16, 1 / 16, 2 / 16, 1 / 16] },
-  { name: "Box Blur", kernel: [1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9] },
-  { name: "Prewitt X", kernel: [-1, 0, 1, -1, 0, 1, -1, 0, 1] },
-  { name: "Prewitt Y", kernel: [-1, -1, -1, 0, 0, 0, 1, 1, 1] },
+  { name: "Без изменений", kernel: [0, 0, 0, 0, 1, 0, 0, 0, 0] },
+  { name: "Резкость", kernel: [0, -1, 0, -1, 5, -1, 0, -1, 0] },
+  { name: "Гауссово размытие 3x3", kernel: [1 / 16, 2 / 16, 1 / 16, 2 / 16, 4 / 16, 2 / 16, 1 / 16, 2 / 16, 1 / 16] },
+  { name: "Размытие 3x3", kernel: [1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9, 1 / 9] },
+  { name: "Прюитт X", kernel: [-1, 0, 1, -1, 0, 1, -1, 0, 1] },
+  { name: "Прюитт Y", kernel: [-1, -1, -1, 0, 0, 0, 1, 1, 1] },
 ];
 
 export const DEFAULT_FILTER_KERNEL = FILTER_PRESETS[0].kernel;

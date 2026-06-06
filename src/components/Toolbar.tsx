@@ -22,7 +22,7 @@ export function Toolbar({
   return (
     <header className="toolbar">
       <label className="file-button">
-        Open
+        Открыть
         <input
           type="file"
           accept=".png,.jpg,.jpeg,.gb7,image/png,image/jpeg"
@@ -55,16 +55,16 @@ export function Toolbar({
           className={eyedropperActive ? "active" : ""}
           onClick={onToggleEyedropper}
         >
-          Pick
+          Пипетка
         </button>
         <button type="button" disabled={!hasImage} onClick={onOpenLevels}>
-          Levels
+          Уровни
         </button>
         <button type="button" disabled={!hasImage} onClick={onOpenResize}>
-          Resize
+          Размер
         </button>
         <button type="button" disabled={!hasImage} onClick={onOpenFilter}>
-          Filter
+          Фильтр
         </button>
       </div>
     </header>

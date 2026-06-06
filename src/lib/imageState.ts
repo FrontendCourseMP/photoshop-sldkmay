@@ -72,15 +72,15 @@ export function updateImageData(image: AppImage, imageData: ImageData): AppImage
 
 export function colorDepthLabel(mode: ColorMode, gb7HasMask: boolean): string {
   if (mode === "grayscale") {
-    return "Gray 8-bit";
+    return "Серый 8 бит";
   }
   if (mode === "grayscale-alpha") {
-    return gb7HasMask ? "GB7 Gray + Mask" : "Gray + Alpha 16-bit";
+    return gb7HasMask ? "GB7 серый + маска" : "Серый + альфа 16 бит";
   }
   if (mode === "rgb") {
-    return "RGB 24-bit";
+    return "RGB 24 бит";
   }
-  return "RGBA 32-bit";
+  return "RGBA 32 бит";
 }
 
 export function clampScale(value: number): number {

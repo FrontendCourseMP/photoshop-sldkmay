@@ -23,26 +23,26 @@ export function createDefaultChannelVisibility(): ChannelVisibility {
 
 export function getChannelsForImage(mode: ColorMode, gb7HasMask: boolean): ChannelDefinition[] {
   if (mode === "grayscale") {
-    return [{ id: "gray", label: "Gray" }];
+    return [{ id: "gray", label: "Серый" }];
   }
   if (mode === "grayscale-alpha") {
     return [
-      { id: "gray", label: "Gray" },
-      { id: gb7HasMask ? "mask" : "alpha", label: gb7HasMask ? "Mask" : "Alpha" },
+      { id: "gray", label: "Серый" },
+      { id: gb7HasMask ? "mask" : "alpha", label: gb7HasMask ? "Маска" : "Альфа" },
     ];
   }
   if (mode === "rgb") {
     return [
-      { id: "red", label: "Red" },
-      { id: "green", label: "Green" },
-      { id: "blue", label: "Blue" },
+      { id: "red", label: "Красный" },
+      { id: "green", label: "Зеленый" },
+      { id: "blue", label: "Синий" },
     ];
   }
   return [
-    { id: "red", label: "Red" },
-    { id: "green", label: "Green" },
-    { id: "blue", label: "Blue" },
-    { id: "alpha", label: "Alpha" },
+    { id: "red", label: "Красный" },
+    { id: "green", label: "Зеленый" },
+    { id: "blue", label: "Синий" },
+    { id: "alpha", label: "Альфа" },
   ];
 }
 

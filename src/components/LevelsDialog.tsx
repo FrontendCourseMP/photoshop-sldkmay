@@ -9,11 +9,11 @@ import {
 } from "../lib/levels";
 
 const CHANNELS: Array<{ id: LevelChannel; label: string }> = [
-  { id: "master", label: "Master" },
-  { id: "red", label: "Red" },
-  { id: "green", label: "Green" },
-  { id: "blue", label: "Blue" },
-  { id: "alpha", label: "Alpha" },
+  { id: "master", label: "Общий" },
+  { id: "red", label: "Красный" },
+  { id: "green", label: "Зеленый" },
+  { id: "blue", label: "Синий" },
+  { id: "alpha", label: "Альфа" },
 ];
 
 interface LevelsDialogProps {
@@ -68,7 +68,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
     <div className="modal-backdrop">
       <section className="dialog levels-dialog">
         <header className="dialog-header">
-          <h2>Levels</h2>
+          <h2>Уровни</h2>
           <button
             type="button"
             className="icon-button"
@@ -83,7 +83,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
 
         <div className="dialog-grid">
           <label>
-            Channel
+            Канал
             <select value={selectedChannel} onChange={(event) => setSelectedChannel(event.target.value as LevelChannel)}>
               {CHANNELS.map((channel) => (
                 <option key={channel.id} value={channel.id}>
@@ -93,15 +93,15 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
             </select>
           </label>
           <label>
-            Histogram
+            Гистограмма
             <select value={histogramMode} onChange={(event) => setHistogramMode(event.target.value as "linear" | "log")}>
-              <option value="linear">Linear</option>
-              <option value="log">Log</option>
+              <option value="linear">Линейная</option>
+              <option value="log">Логарифмическая</option>
             </select>
           </label>
         </div>
 
-        <div className="histogram" aria-label={`${selectedChannel} histogram`}>
+        <div className="histogram" aria-label={`Гистограмма: ${selectedChannel}`}>
           {histogram.map((value, index) => {
             const normalizedValue = histogramMode === "log" ? Math.log10(value + 1) : value;
             return (
@@ -115,7 +115,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
 
         <div className="levels-controls">
           <label>
-            Black
+            Черная точка
             <input
               type="range"
               min={0}
@@ -132,7 +132,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
             />
           </label>
           <label>
-            Gamma
+            Гамма
             <input
               type="range"
               min={0.1}
@@ -151,7 +151,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
             />
           </label>
           <label>
-            White
+            Белая точка
             <input
               type="range"
               min={1}
@@ -171,12 +171,12 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
 
         <label className="check-row">
           <input type="checkbox" checked={preview} onChange={(event) => setPreview(event.target.checked)} />
-          Preview
+          Предпросмотр
         </label>
 
         <footer className="dialog-actions">
           <button type="button" onClick={() => setLevels(createDefaultLevelsState())}>
-            Reset
+            Сброс
           </button>
           <button
             type="button"
@@ -185,10 +185,10 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
               onCancel();
             }}
           >
-            Cancel
+            Отмена
           </button>
           <button type="button" className="primary" onClick={() => onApply(applyLevels(source, levels))}>
-            Apply
+            Применить
           </button>
         </footer>
       </section>

@@ -11,6 +11,19 @@ interface ChannelPanelProps {
   onToggle: (channel: keyof ChannelVisibility) => void;
 }
 
+function colorModeText(mode: ColorMode): string {
+  if (mode === "grayscale") {
+    return "градации серого";
+  }
+  if (mode === "grayscale-alpha") {
+    return "серый + альфа";
+  }
+  if (mode === "rgb") {
+    return "RGB";
+  }
+  return "RGBA";
+}
+
 export function ChannelPanel({
   imageData,
   colorMode,
@@ -33,9 +46,9 @@ export function ChannelPanel({
   return (
     <aside className="side-panel">
       <section className="panel-section">
-        <h2>Channels</h2>
+        <h2>Каналы</h2>
         {!imageData ? (
-          <p className="muted">No image loaded.</p>
+          <p className="muted">Изображение не загружено.</p>
         ) : (
           <div className="channel-list">
             {channels.map((channel) => (
@@ -45,7 +58,7 @@ export function ChannelPanel({
                 className={`channel-item ${visibility[channel.id] ? "enabled" : "disabled"}`}
                 onClick={() => onToggle(channel.id)}
               >
-                <img src={thumbnails.get(channel.id)} alt={`${channel.label} channel`} />
+                <img src={thumbnails.get(channel.id)} alt={`Канал ${channel.label}`} />
                 <span>{channel.label}</span>
               </button>
             ))}
@@ -53,24 +66,24 @@ export function ChannelPanel({
         )}
       </section>
       <section className="panel-section">
-        <h2>Info</h2>
+        <h2>Информация</h2>
         {imageData ? (
           <dl className="info-list">
             <div>
-              <dt>Width</dt>
+              <dt>Ширина</dt>
               <dd>{imageData.width}px</dd>
             </div>
             <div>
-              <dt>Height</dt>
+              <dt>Высота</dt>
               <dd>{imageData.height}px</dd>
             </div>
             <div>
-              <dt>Type</dt>
-              <dd>{gb7HasMask ? "GB7 mask" : colorMode}</dd>
+              <dt>Тип</dt>
+              <dd>{gb7HasMask ? "GB7 маска" : colorModeText(colorMode)}</dd>
             </div>
           </dl>
         ) : (
-          <p className="muted">Image metadata appears here.</p>
+          <p className="muted">Метаданные появятся здесь.</p>
         )}
       </section>
     </aside>
