@@ -22,4 +22,4 @@ npm run build
 
 ## Деплой
 
-Demo: <вставить ссылку после деплоя>
+Demo: https://thunderous-axolotl-64d78a.netlify.app/
