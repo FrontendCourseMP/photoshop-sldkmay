@@ -1,0 +1,197 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  applyLevels,
+  computeHistogram,
+  createDefaultLevelsState,
+  type LevelChannel,
+  type LevelSettings,
+  type LevelsState,
+} from "../lib/levels";
+
+const CHANNELS: Array<{ id: LevelChannel; label: string }> = [
+  { id: "master", label: "Master" },
+  { id: "red", label: "Red" },
+  { id: "green", label: "Green" },
+  { id: "blue", label: "Blue" },
+  { id: "alpha", label: "Alpha" },
+];
+
+interface LevelsDialogProps {
+  source: ImageData;
+  onPreview: (imageData: ImageData | null) => void;
+  onCancel: () => void;
+  onApply: (imageData: ImageData) => void;
+}
+
+export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDialogProps) {
+  const [levels, setLevels] = useState<LevelsState>(() => createDefaultLevelsState());
+  const [selectedChannel, setSelectedChannel] = useState<LevelChannel>("master");
+  const [histogramMode, setHistogramMode] = useState<"linear" | "log">("linear");
+  const [preview, setPreview] = useState(true);
+
+  useEffect(() => {
+    if (preview) {
+      onPreview(applyLevels(source, levels));
+    } else {
+      onPreview(null);
+    }
+  }, [source, levels, preview, onPreview]);
+
+  const histogram = useMemo(() => computeHistogram(source, selectedChannel), [source, selectedChannel]);
+  const maxHistogram = Math.max(
+    1,
+    ...histogram.map((value) => (histogramMode === "log" ? Math.log10(value + 1) : value)),
+  );
+  const settings = levels[selectedChannel];
+
+  const updateSetting = (patch: Partial<LevelSettings>) => {
+    setLevels((current) => {
+      const nextSettings = { ...current[selectedChannel], ...patch };
+      nextSettings.black = Math.max(0, Math.min(254, Math.round(nextSettings.black)));
+      nextSettings.white = Math.max(1, Math.min(255, Math.round(nextSettings.white)));
+      if (nextSettings.black >= nextSettings.white) {
+        if (patch.black !== undefined) {
+          nextSettings.black = nextSettings.white - 1;
+        } else {
+          nextSettings.white = nextSettings.black + 1;
+        }
+      }
+      nextSettings.gamma = Math.max(0.1, Math.min(9.9, Number(nextSettings.gamma.toFixed(2))));
+      return {
+        ...current,
+        [selectedChannel]: nextSettings,
+      };
+    });
+  };
+
+  return (
+    <div className="modal-backdrop">
+      <section className="dialog levels-dialog">
+        <header className="dialog-header">
+          <h2>Levels</h2>
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => {
+              onPreview(null);
+              onCancel();
+            }}
+          >
+            x
+          </button>
+        </header>
+
+        <div className="dialog-grid">
+          <label>
+            Channel
+            <select value={selectedChannel} onChange={(event) => setSelectedChannel(event.target.value as LevelChannel)}>
+              {CHANNELS.map((channel) => (
+                <option key={channel.id} value={channel.id}>
+                  {channel.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Histogram
+            <select value={histogramMode} onChange={(event) => setHistogramMode(event.target.value as "linear" | "log")}>
+              <option value="linear">Linear</option>
+              <option value="log">Log</option>
+            </select>
+          </label>
+        </div>
+
+        <div className="histogram" aria-label={`${selectedChannel} histogram`}>
+          {histogram.map((value, index) => {
+            const normalizedValue = histogramMode === "log" ? Math.log10(value + 1) : value;
+            return (
+              <span
+                key={index}
+                style={{ height: `${Math.max(2, (normalizedValue / maxHistogram) * 100)}%` }}
+              />
+            );
+          })}
+        </div>
+
+        <div className="levels-controls">
+          <label>
+            Black
+            <input
+              type="range"
+              min={0}
+              max={254}
+              value={settings.black}
+              onChange={(event) => updateSetting({ black: Number(event.target.value) })}
+            />
+            <input
+              type="number"
+              min={0}
+              max={254}
+              value={settings.black}
+              onChange={(event) => updateSetting({ black: Number(event.target.value) })}
+            />
+          </label>
+          <label>
+            Gamma
+            <input
+              type="range"
+              min={0.1}
+              max={9.9}
+              step={0.1}
+              value={settings.gamma}
+              onChange={(event) => updateSetting({ gamma: Number(event.target.value) })}
+            />
+            <input
+              type="number"
+              min={0.1}
+              max={9.9}
+              step={0.1}
+              value={settings.gamma}
+              onChange={(event) => updateSetting({ gamma: Number(event.target.value) })}
+            />
+          </label>
+          <label>
+            White
+            <input
+              type="range"
+              min={1}
+              max={255}
+              value={settings.white}
+              onChange={(event) => updateSetting({ white: Number(event.target.value) })}
+            />
+            <input
+              type="number"
+              min={1}
+              max={255}
+              value={settings.white}
+              onChange={(event) => updateSetting({ white: Number(event.target.value) })}
+            />
+          </label>
+        </div>
+
+        <label className="check-row">
+          <input type="checkbox" checked={preview} onChange={(event) => setPreview(event.target.checked)} />
+          Preview
+        </label>
+
+        <footer className="dialog-actions">
+          <button type="button" onClick={() => setLevels(createDefaultLevelsState())}>
+            Reset
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onPreview(null);
+              onCancel();
+            }}
+          >
+            Cancel
+          </button>
+          <button type="button" className="primary" onClick={() => onApply(applyLevels(source, levels))}>
+            Apply
+          </button>
+        </footer>
+      </section>
+    </div>
+  );
+}
