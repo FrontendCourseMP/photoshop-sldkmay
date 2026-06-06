@@ -62,11 +62,13 @@ export function makeAppImage(
 }
 
 export function updateImageData(image: AppImage, imageData: ImageData): AppImage {
+  const colorMode = inferColorMode(imageData);
+
   return {
     ...image,
     imageData,
-    colorMode: inferColorMode(imageData),
-    gb7HasMask: image.gb7HasMask && inferColorMode(imageData) === "grayscale-alpha",
+    colorMode,
+    gb7HasMask: image.gb7HasMask && colorMode === "grayscale-alpha",
   };
 }
 

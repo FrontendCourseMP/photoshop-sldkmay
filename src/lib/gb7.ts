@@ -73,6 +73,11 @@ export function decodeGb7(buffer: ArrayBuffer): Gb7DecodeResult {
 
 export function encodeGb7(imageData: ImageData): Blob {
   const { width, height, data } = imageData;
+
+  if (width < 1 || height < 1 || width > 0xffff || height > 0xffff) {
+    throw new Error("GB7 поддерживает размеры от 1 до 65535 пикселей по каждой оси.");
+  }
+
   const pixelCount = width * height;
   const hasMask = (() => {
     for (let i = 0; i < data.length; i += 4) {

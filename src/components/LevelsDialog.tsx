@@ -65,7 +65,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
   };
 
   return (
-    <div className="modal-backdrop">
+    <div className="modal-backdrop levels-backdrop">
       <section className="dialog levels-dialog">
         <header className="dialog-header">
           <h2>Уровни</h2>

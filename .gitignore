@@ -1,6 +1,10 @@
 node_modules/
 dist/
 .vscode/
+.env
+.env.*
+!.env.example
+coverage/
 .DS_Store
 npm-debug.log*
 vite*.log
