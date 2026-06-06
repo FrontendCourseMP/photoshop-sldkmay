@@ -54,7 +54,14 @@ export function createDisplayImageData(
 ): ImageData {
   const output = new Uint8ClampedArray(source.data.length);
   const hasAlphaChannel = mode === "rgba" || mode === "grayscale-alpha";
-  const alphaVisible = visibility.alpha || visibility.mask;
+  const alphaVisible =
+    mode === "grayscale-alpha"
+      ? gb7HasMask
+        ? visibility.mask
+        : visibility.alpha
+      : mode === "rgba"
+        ? visibility.alpha
+        : false;
   const grayMode = mode === "grayscale" || mode === "grayscale-alpha";
   const colorVisible = grayMode
     ? visibility.gray
