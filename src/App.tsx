@@ -160,12 +160,13 @@ export default function App() {
           gb7HasMask={image?.gb7HasMask ?? false}
           visibility={visibility}
           scale={scale}
+          previewActive={previewImageData !== null}
           eyedropperActive={eyedropperActive}
           workspaceRef={workspaceRef}
           onPick={pickPixel}
         />
         <ChannelPanel
-          imageData={displayData}
+          imageData={currentData}
           colorMode={image?.colorMode ?? "rgba"}
           gb7HasMask={image?.gb7HasMask ?? false}
           visibility={visibility}
@@ -206,9 +207,11 @@ export default function App() {
         />
       )}
 
-      {filterSource && (
+      {filterSource && image && (
         <FilterDialog
           source={filterSource}
+          colorMode={image.colorMode}
+          gb7HasMask={image.gb7HasMask}
           onPreview={preview}
           onCancel={() => setFilterSource(null)}
           onApply={(imageData) => {

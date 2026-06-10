@@ -2,29 +2,82 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   applyKernelChunked,
   DEFAULT_EDGE_HANDLING,
-  DEFAULT_FILTER_CHANNELS,
   DEFAULT_FILTER_KERNEL,
   FILTER_PRESETS,
   type EdgeHandling,
   type FilterChannel,
 } from "../lib/filters";
+import type { ColorMode } from "../lib/imageState";
+
+type UiChannel = "gray" | "red" | "green" | "blue" | "alpha";
+type UiSelection = Record<UiChannel, boolean>;
+
+interface UiChannelDef {
+  id: UiChannel;
+  label: string;
+}
+
+function getFilterChannels(mode: ColorMode, gb7HasMask: boolean): UiChannelDef[] {
+  if (mode === "grayscale") {
+    return [{ id: "gray", label: "Серый" }];
+  }
+  if (mode === "grayscale-alpha") {
+    return [
+      { id: "gray", label: "Серый" },
+      { id: "alpha", label: gb7HasMask ? "Маска" : "Альфа" },
+    ];
+  }
+  if (mode === "rgb") {
+    return [
+      { id: "red", label: "Красный" },
+      { id: "green", label: "Зеленый" },
+      { id: "blue", label: "Синий" },
+    ];
+  }
+  return [
+    { id: "red", label: "Красный" },
+    { id: "green", label: "Зеленый" },
+    { id: "blue", label: "Синий" },
+    { id: "alpha", label: "Альфа" },
+  ];
+}
+
+function defaultSelection(defs: UiChannelDef[]): UiSelection {
+  const selection: UiSelection = { gray: false, red: false, green: false, blue: false, alpha: false };
+  for (const def of defs) {
+    selection[def.id] = def.id !== "alpha";
+  }
+  return selection;
+}
+
+function toFilterChannels(mode: ColorMode, selection: UiSelection): Record<FilterChannel, boolean> {
+  if (mode === "grayscale" || mode === "grayscale-alpha") {
+    return { red: selection.gray, green: selection.gray, blue: selection.gray, alpha: selection.alpha };
+  }
+  return { red: selection.red, green: selection.green, blue: selection.blue, alpha: selection.alpha };
+}
 
 interface FilterDialogProps {
   source: ImageData;
+  colorMode: ColorMode;
+  gb7HasMask: boolean;
   onPreview: (imageData: ImageData | null) => void;
   onCancel: () => void;
   onApply: (imageData: ImageData) => void;
 }
 
-export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDialogProps) {
+export function FilterDialog({ source, colorMode, gb7HasMask, onPreview, onCancel, onApply }: FilterDialogProps) {
+  const channelDefs = useMemo(() => getFilterChannels(colorMode, gb7HasMask), [colorMode, gb7HasMask]);
   const [preset, setPreset] = useState("Без изменений");
   const [kernel, setKernel] = useState<number[]>(() => [...DEFAULT_FILTER_KERNEL]);
-  const [channels, setChannels] = useState<Record<FilterChannel, boolean>>(() => ({ ...DEFAULT_FILTER_CHANNELS }));
+  const [selection, setSelection] = useState<UiSelection>(() => defaultSelection(channelDefs));
   const [edgeHandling, setEdgeHandling] = useState<EdgeHandling>(DEFAULT_EDGE_HANDLING);
   const [preview, setPreview] = useState(true);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const requestId = useRef(0);
+
+  const channels = useMemo(() => toFilterChannels(colorMode, selection), [colorMode, selection]);
 
   const previewKey = useMemo(
     () => JSON.stringify({ kernel, channels, edgeHandling, preview }),
@@ -65,7 +118,7 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
   const reset = () => {
     setPreset("Без изменений");
     setKernel([...DEFAULT_FILTER_KERNEL]);
-    setChannels({ ...DEFAULT_FILTER_CHANNELS });
+    setSelection(defaultSelection(channelDefs));
     setEdgeHandling(DEFAULT_EDGE_HANDLING);
   };
 
@@ -150,14 +203,16 @@ export function FilterDialog({ source, onPreview, onCancel, onApply }: FilterDia
 
         <fieldset className="channel-checks">
           <legend>Каналы</legend>
-          {(Object.keys(channels) as FilterChannel[]).map((channel) => (
-            <label key={channel}>
+          {channelDefs.map((channel) => (
+            <label key={channel.id}>
               <input
                 type="checkbox"
-                checked={channels[channel]}
-                onChange={(event) => setChannels((current) => ({ ...current, [channel]: event.target.checked }))}
+                checked={selection[channel.id]}
+                onChange={(event) =>
+                  setSelection((current) => ({ ...current, [channel.id]: event.target.checked }))
+                }
               />
-              {channel === "red" ? "Красный" : channel === "green" ? "Зеленый" : channel === "blue" ? "Синий" : "Альфа"}
+              {channel.label}
             </label>
           ))}
         </fieldset>

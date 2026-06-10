@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   applyLevels,
   computeHistogram,
@@ -28,13 +28,22 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
   const [selectedChannel, setSelectedChannel] = useState<LevelChannel>("master");
   const [histogramMode, setHistogramMode] = useState<"linear" | "log">("linear");
   const [preview, setPreview] = useState(true);
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
-    if (preview) {
-      onPreview(applyLevels(source, levels));
-    } else {
-      onPreview(null);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
     }
+  }, []);
+
+  useEffect(() => {
+    if (!preview) {
+      onPreview(null);
+      return;
+    }
+    const frame = requestAnimationFrame(() => onPreview(applyLevels(source, levels)));
+    return () => cancelAnimationFrame(frame);
   }, [source, levels, preview, onPreview]);
 
   const histogram = useMemo(() => computeHistogram(source, selectedChannel), [source, selectedChannel]);
@@ -64,19 +73,24 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
     });
   };
 
+  const requestClose = () => {
+    onPreview(null);
+    onCancel();
+  };
+
   return (
-    <div className="modal-backdrop levels-backdrop">
+    <dialog
+      ref={dialogRef}
+      className="modal-backdrop levels-backdrop"
+      onCancel={(event) => {
+        event.preventDefault();
+        requestClose();
+      }}
+    >
       <section className="dialog levels-dialog">
         <header className="dialog-header">
           <h2>Уровни</h2>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => {
-              onPreview(null);
-              onCancel();
-            }}
-          >
+          <button type="button" className="icon-button" onClick={requestClose}>
             x
           </button>
         </header>
@@ -138,6 +152,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
               min={0.1}
               max={9.9}
               step={0.1}
+              style={{ direction: "rtl" }}
               value={settings.gamma}
               onChange={(event) => updateSetting({ gamma: Number(event.target.value) })}
             />
@@ -178,13 +193,7 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
           <button type="button" onClick={() => setLevels(createDefaultLevelsState())}>
             Сброс
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              onPreview(null);
-              onCancel();
-            }}
-          >
+          <button type="button" onClick={requestClose}>
             Отмена
           </button>
           <button type="button" className="primary" onClick={() => onApply(applyLevels(source, levels))}>
@@ -192,6 +201,6 @@ export function LevelsDialog({ source, onPreview, onCancel, onApply }: LevelsDia
           </button>
         </footer>
       </section>
-    </div>
+    </dialog>
   );
 }
